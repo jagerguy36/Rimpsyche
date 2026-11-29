@@ -42,15 +42,16 @@ namespace Maux36.RimPsyche
         public static float dispositionIntensityWidth;
 
         //Relationship Module Defs
-        public static HashSet<ThoughtDef> DateThoughtDefs = new();
         public static ThoughtDef WentNowhereThoughtDef = null;
         public static Dictionary<PawnRelationDef, int> RelationCullTick = new();
         public static Dictionary<PawnRelationDef, int> RelationMaxAgeTick = new();
         public static Dictionary<PawnRelationDef, float> RelationshipCeiling = new();
-        
+        public static HashSet<ushort> DateThoughtHash = new();
+        public static HashSet<ushort> RebuffThoughtHash = new();
+        public static HashSet<ushort> RebuffDecidingThoughtHash = new();
+
         //Base Hashset
         public static HashSet<InteractionDef> SelfLoggingInteractionDefs = new();
-        public static HashSet<ThoughtDef> RebuffThoughtDefs = new();
 
         public static Dictionary<string, string> IntensityKeysDefault = new Dictionary<string, string>()
         {
@@ -94,7 +95,8 @@ namespace Maux36.RimPsyche
 
             //HashSetConstruction
             SelfLoggingInteractionDefs.Add(DefOfRimpsyche.Rimpsyche_StartConversation);
-            RebuffThoughtDefs.Add(ThoughtDefOf.RebuffedMyRomanceAttempt);
+            RebuffThoughtHash.Add(ThoughtDefOf.RebuffedMyRomanceAttempt.shortHash);
+            RebuffDecidingThoughtHash.Add(ThoughtDefOf.RebuffedMyRomanceAttempt.shortHash);
 
             //Sexuality Label consideration
             if (Rimpsyche.SexualityModuleLoaded)

@@ -208,6 +208,7 @@ namespace Maux36.RimPsyche
         private Dictionary<int, (Thought_MemorySocial thought, int staleTick)> latestRebuff = new();
         public bool rebuffCacheDirty = true;
         private const int RebuffStaleBufferTicks = 2500;
+        private static readonly Dictionary<int, Thought_Memory> tmpNewest = new();
         public float GetLatestRebuffShare(Pawn target)
         {
             int targetId = target.thingIDNumber;
@@ -222,20 +223,26 @@ namespace Maux36.RimPsyche
             var memories = pawn.needs.mood.thoughts.memories.Memories;
             for (int i = 0; i < memories.Count; i++)
             {
-                if (memories[i] is Thought_MemorySocial rebuff && rebuff.otherPawn != null && RimpsycheDatabase.RebuffThoughtDefs.Contains(rebuff.def))
-                {
-                    int id = rebuff.otherPawn.thingIDNumber;
-                    if (!latestRebuff.TryGetValue(id, out var known) || rebuff.age < known.thought.age)
-                        latestRebuff[id] = (rebuff, Find.TickManager.TicksGame + rebuff.DurationTicks - rebuff.age + RebuffStaleBufferTicks);
-                }
+                var mem = memories[i];
+                if (mem.otherPawn == null) continue;
+                if (!RimpsycheDatabase.RebuffDecidingThoughtHash.Contains(mem.def.shortHash)) continue;
+                int id = mem.otherPawn.thingIDNumber;
+                if (tmpNewest.TryGetValue(id, out var cur) && mem.age > cur.age) continue;
+                tmpNewest[id] = mem;
             }
+            foreach (var mem in tmpNewest.Values)
+            {
+                if (RimpsycheDatabase.RebuffThoughtHash.Contains(mem.def.shortHash) && mem is Thought_MemorySocial rebuff)
+                    latestRebuff[mem.otherPawn.thingIDNumber] = (rebuff, Find.TickManager.TicksGame + rebuff.DurationTicks - rebuff.age + RebuffStaleBufferTicks);
+            }
+            tmpNewest.Clear();
             rebuffCacheDirty = false;
             if (!latestRebuff.TryGetValue(targetId, out var latest)) return 0f;
             return latest.thought.OpinionOffset() / latest.thought.def.stages[0].baseOpinionOffset;
         }
-        public bool NursingRebuffedMemory(Pawn target)
+        public bool NursingRebuffedMemory(Pawn target, float giveUpOffset = 0f)
         {
-            return GetLatestRebuffShare(target) > compPsyche.Evaluate(RimpsycheDatabase.RebuffGiveUpShare);
+            return GetLatestRebuffShare(target) > compPsyche.Evaluate(RimpsycheDatabase.RebuffGiveUpShare) + giveUpOffset;
         }
 
         public Pawn_SexualityTracker(Pawn p, CompPsyche comp)
