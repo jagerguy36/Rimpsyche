@@ -48,7 +48,7 @@ namespace Maux36.RimPsyche
         public static Dictionary<PawnRelationDef, float> RelationshipCeiling = new();
         public static HashSet<ushort> DateThoughtHash = new();
         public static HashSet<ushort> RebuffThoughtHash = new();
-        public static HashSet<ushort> RebuffDecidingThoughtHash = new();
+        public static HashSet<ushort> FlirtRebuffDecidingThoughtHash = new();
 
         //Base Hashset
         public static HashSet<InteractionDef> SelfLoggingInteractionDefs = new();
@@ -96,7 +96,6 @@ namespace Maux36.RimPsyche
             //HashSetConstruction
             SelfLoggingInteractionDefs.Add(DefOfRimpsyche.Rimpsyche_StartConversation);
             RebuffThoughtHash.Add(ThoughtDefOf.RebuffedMyRomanceAttempt.shortHash);
-            RebuffDecidingThoughtHash.Add(ThoughtDefOf.RebuffedMyRomanceAttempt.shortHash);
 
             //Sexuality Label consideration
             if (Rimpsyche.SexualityModuleLoaded)
@@ -405,8 +404,8 @@ namespace Maux36.RimPsyche
             RimpsycheFormulaManager.FormulaIdDict
         );
 
-        public static RimpsycheFormula RebuffGiveUpShare = new(
-            "RebuffGiveUpShare",
+        public static RimpsycheFormula RebuffTolerance = new( //What pct of the rebuff thought the pawn can overcome
+            "RebuffTolerance",
             (tracker) =>
             {
                 float confidence = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence);

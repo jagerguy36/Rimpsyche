@@ -205,44 +205,64 @@ namespace Maux36.RimPsyche
         }
 
         //Cache
-        private Dictionary<int, (Thought_MemorySocial thought, int staleTick)> latestRebuff = new();
-        public bool rebuffCacheDirty = true;
+        private Dictionary<int, (Thought_MemorySocial flirtRebuff, Thought_MemorySocial strongRebuff, int staleTick)> rebuffCache = new();
+        private bool rebuffCacheDirty = true;
+        public void Notify_RebuffChanged() => rebuffCacheDirty = true;
         private const int RebuffStaleBufferTicks = 2500;
-        private static readonly Dictionary<int, Thought_Memory> tmpNewest = new();
-        public float GetLatestRebuffShare(Pawn target)
+        private static readonly Dictionary<int, (Thought_Memory deciding, Thought_MemorySocial strong)> tmpRebuffSlots = new();
+        //How much the rejection still stings (1 full).
+        public float GetRebuffSting(Pawn target)
         {
             int targetId = target.thingIDNumber;
+            int now = Find.TickManager.TicksGame;
             if (!rebuffCacheDirty)
             {
-                if (!latestRebuff.TryGetValue(targetId, out var cached)) return 0f;
-                if (Find.TickManager.TicksGame <= cached.staleTick)
-                    return cached.thought.OpinionOffset() / cached.thought.def.stages[0].baseOpinionOffset;
-                //Should have expired by now but is still cached. Possibly discarded forcefully. Rebuild cache.
+                if (!rebuffCache.TryGetValue(targetId, out var cached)) return 0f;
+                if (now <= cached.staleTick) return Mathf.Max(RebuffSting(cached.flirtRebuff), RebuffSting(cached.strongRebuff));
+                //A cached rejection should have expired by now (possibly removed early). Rebuild.
             }
-            latestRebuff.Clear();
             var memories = pawn.needs.mood.thoughts.memories.Memories;
             for (int i = 0; i < memories.Count; i++)
             {
                 var mem = memories[i];
                 if (mem.otherPawn == null) continue;
-                if (!RimpsycheDatabase.RebuffDecidingThoughtHash.Contains(mem.def.shortHash)) continue;
+                ushort hash = mem.def.shortHash;
+                bool deciding = RimpsycheDatabase.FlirtRebuffDecidingThoughtHash.Contains(hash); //flirt rebuffs and good flirt
+                if (!deciding && !RimpsycheDatabase.RebuffThoughtHash.Contains(hash)) continue;
                 int id = mem.otherPawn.thingIDNumber;
-                if (tmpNewest.TryGetValue(id, out var cur) && mem.age > cur.age) continue;
-                tmpNewest[id] = mem;
+                tmpRebuffSlots.TryGetValue(id, out var slot);
+                if (deciding)
+                {
+                    if (slot.deciding != null && mem.age > slot.deciding.age) continue;
+                    slot.deciding = mem;
+                }
+                else
+                {
+                    if (mem is not Thought_MemorySocial strong || (slot.strong != null && strong.age > slot.strong.age)) continue;
+                    slot.strong = strong;
+                }
+                tmpRebuffSlots[id] = slot;
             }
-            foreach (var mem in tmpNewest.Values)
+            rebuffCache.Clear();
+            foreach (var kv in tmpRebuffSlots)
             {
-                if (RimpsycheDatabase.RebuffThoughtHash.Contains(mem.def.shortHash) && mem is Thought_MemorySocial rebuff)
-                    latestRebuff[mem.otherPawn.thingIDNumber] = (rebuff, Find.TickManager.TicksGame + rebuff.DurationTicks - rebuff.age + RebuffStaleBufferTicks);
+                var flirtRebuff = kv.Value.deciding is Thought_MemorySocial flirtThought && RimpsycheDatabase.RebuffThoughtHash.Contains(flirtThought.def.shortHash) ? flirtThought : null;
+                var strongRebuff = kv.Value.strong;
+                if (flirtRebuff == null && strongRebuff == null) continue;
+                int staleTick = int.MaxValue;
+                if (flirtRebuff != null) staleTick = now + flirtRebuff.DurationTicks - flirtRebuff.age + RebuffStaleBufferTicks;
+                if (strongRebuff != null) staleTick = Mathf.Min(staleTick, now + strongRebuff.DurationTicks - strongRebuff.age + RebuffStaleBufferTicks);
+                rebuffCache[kv.Key] = (flirtRebuff, strongRebuff, staleTick);
             }
-            tmpNewest.Clear();
+            tmpRebuffSlots.Clear();
             rebuffCacheDirty = false;
-            if (!latestRebuff.TryGetValue(targetId, out var latest)) return 0f;
-            return latest.thought.OpinionOffset() / latest.thought.def.stages[0].baseOpinionOffset;
+            if (!rebuffCache.TryGetValue(targetId, out var latest)) return 0f;
+            return Mathf.Max(RebuffSting(latest.flirtRebuff), RebuffSting(latest.strongRebuff));
         }
-        public bool NursingRebuffedMemory(Pawn target, float giveUpOffset = 0f)
+        private static float RebuffSting(Thought_MemorySocial rebuff) => rebuff == null ? 0f : rebuff.OpinionOffset() / rebuff.def.stages[0].baseOpinionOffset;
+        public bool NursingRebuffedMemory(Pawn target, float toleranceBonus = 0f)
         {
-            return GetLatestRebuffShare(target) > compPsyche.Evaluate(RimpsycheDatabase.RebuffGiveUpShare) + giveUpOffset;
+            return GetRebuffSting(target) > compPsyche.Evaluate(RimpsycheDatabase.RebuffTolerance) + toleranceBonus;
         }
 
         public Pawn_SexualityTracker(Pawn p, CompPsyche comp)

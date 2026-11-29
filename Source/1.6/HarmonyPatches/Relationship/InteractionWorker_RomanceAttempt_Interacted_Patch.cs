@@ -10,9 +10,7 @@ namespace Maux36.RimPsyche
         public static bool Prepare() => Rimpsyche.SexualityModuleLoaded || Rimpsyche.RelationshipModuleLoaded;
         public static void Postfix(Pawn initiator)
         {
-            var initPsyche = initiator.compPsyche();
-            if (initPsyche?.Enabled != true) return;
-            initPsyche.Sexuality.rebuffCacheDirty = true;
+            initiator.compPsyche()?.Sexuality.Notify_RebuffChanged();
         }
     }
 }
