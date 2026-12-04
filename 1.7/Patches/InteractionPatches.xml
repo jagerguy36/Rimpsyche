@@ -1,0 +1,17 @@
+<Patch>
+
+	<Operation Class="PatchOperationReplace">
+		<xpath>/Defs/InteractionDef[defName="Chitchat"]/workerClass</xpath>
+		<value>
+			<workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+		</value>
+	</Operation>
+
+	<Operation Class="PatchOperationReplace">
+		<xpath>/Defs/InteractionDef[defName="DeepTalk"]/workerClass</xpath>
+		<value>
+			<workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+		</value>
+	</Operation>
+	
+</Patch>

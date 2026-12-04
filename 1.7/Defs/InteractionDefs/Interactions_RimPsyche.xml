@@ -1,0 +1,169 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- Random social interactions -->
+  <InteractionDef>
+    <defName>Rimpsyche_Smalltalk</defName>
+    <label>smalltalk</label>
+    <workerClass>InteractionWorker_Chitchat</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Chitchat</symbol>
+    <initiatorThought>Rimpsyche_Smalltalk</initiatorThought>
+    <initiatorXpGainSkill>Social</initiatorXpGainSkill>
+    <initiatorXpGainAmount>4</initiatorXpGainAmount>
+    <recipientThought>Rimpsyche_Smalltalk</recipientThought>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] [commentedabout] [subject] to [RECIPIENT_nameDef].</li>
+        <li>r_logentry(p=0.7)->[INITIATOR_nameDef] brought up [subject] in a brief chat with [RECIPIENT_nameDef].</li>
+        <li>r_logentry(p=0.5)->[INITIATOR_nameDef] mentioned something about [subject] while passing by [RECIPIENT_nameDef].</li>
+
+        <li>r_logentry(p=0.3)->[INITIATOR_nameDef] gave a passing nod to [RECIPIENT_nameDef].</li>
+        <li>r_logentry(p=0.1)->[INITIATOR_nameDef] greeted [RECIPIENT_nameDef] in passing.</li>
+        <li>r_logentry(p=0.1)->[INITIATOR_nameDef] waved at [RECIPIENT_nameDef].</li>
+
+        <li>subject(INITIATOR_cubeInterest==false)->[TalkTopicLight]</li>
+        <li>subject(INITIATOR_cubeInterest==true)->[TalkTopicCube]</li>
+
+        <li>commentedabout->made a comment about</li>
+        <li>commentedabout->casually remarked on</li>
+        <li>commentedabout->muttered something about</li>
+        <li>commentedabout->made a quick observation about</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>Rimpsyche_StartConversation</defName>
+    <label>conversation</label>
+    <workerClass>Maux36.RimPsyche.InteractionWorker_StartConversation</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/ConversationStart</symbol>
+    <initiatorXpGainSkill>Social</initiatorXpGainSkill>
+    <initiatorXpGainAmount>10</initiatorXpGainAmount>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->Their interaction ended.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <InteractionDef>
+    <defName>Rimpsyche_Conversation</defName>
+    <label>conversation</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Conversation</symbol>
+    <initiatorXpGainSkill>Social</initiatorXpGainSkill>
+    <initiatorXpGainAmount>10</initiatorXpGainAmount>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] struck up a conversation with [RECIPIENT_nameDef] about {0}.</li>
+        <li>r_logentry->[INITIATOR_nameDef] kicked off a discussion with [RECIPIENT_nameDef] on {0}.</li>
+        <li>r_logentry->[INITIATOR_nameDef] brought up {0} with [RECIPIENT_nameDef] in their conversation.</li>
+        <li>r_logentry->[INITIATOR_nameDef] engaged [RECIPIENT_nameDef] in a conversation about {0}.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheConversationPositiveGreat</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->Their conversation was engaging and pleasant, thanks to how their closely algined views.</li>
+        <li>sent->Their shared views made the conversation genuinely enjoyable.</li>
+        <li>sent->They immediately saw eye-to-eye, and the exchange felt pleasant and refreshing.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheConversationPositiveGood</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->They quickly found common ground, making the conversation feel easy and natural.</li>
+        <li>sent->Their discussion flowed easily, with shared views making things smooth.</li>
+        <li>sent->Both of them enjoyed the exchange, finding common ground on the topic.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheConversationPositiveBad</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->Though they agreed on many points, the conversation still felt a little strained.</li>
+        <li>sent->Even though they saw eye-to-eye, there was an underlying awkwardness.</li>
+        <li>sent->Although they found common ground, the conversation didn’t feel entirely comfortable.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheConversationNegativeGood</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->Despite their differing views, they managed to have a civil conversation.</li>
+        <li>sent->Though their opinions diverged, they kept the discussion civil.</li>
+        <li>sent->Despite their differences, the conversation remained calm and respectful.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheConversationNegativeBad</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->Their differing views led to a tense exchange.</li>
+        <li>sent->Their discussion devolved into sharp words as views collided.</li>
+        <li>sent->The disagreement escalated quickly, making the conversation feel confrontational.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheSocialFightConvoInitiatorStarted</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->Their differences escalated until [INITIATOR_nameDef] started a fight!</li>
+        <li>sent->What started as a disagreement quickly turned into a fight when [INITIATOR_nameDef] lost their temper!</li>
+        <li>sent->Their clash of opinions turned personal, and [INITIATOR_nameDef] initiated a fight!</li>
+        <li>sent->The conversation became heated, culminating in [INITIATOR_nameDef] starting a fight!</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+  
+  <RulePackDef>
+    <defName>Sentence_RimpsycheSocialFightConvoRecipientStarted</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent->Their differences escalated until [RECIPIENT_nameDef] started a fight!</li>
+        <li>sent->What started as a disagreement quickly turned into a fight when [RECIPIENT_nameDef] lost their temper!</li>
+        <li>sent->Their clash of opinions turned personal, and [RECIPIENT_nameDef] initiated a fight!</li>
+        <li>sent->The conversation became heated, culminating in [RECIPIENT_nameDef] starting a fight!</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <InteractionDef>
+    <defName>Rimpsyche_ConversationAttempt</defName>
+    <label>conversation</label>
+    <workerClass>Maux36.RimPsyche.InteractionWroker_NeverRandom</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Hail</symbol>
+    <logRulesInitiator>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] hailed [RECIPIENT_nameDef] for a conversation about {0}.</li>
+        <li>r_logentry->[INITIATOR_nameDef] tried to talk about {0} with [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] tried to engage [RECIPIENT_nameDef] in a conversation about {0}.</li>
+        <li>r_logentry->[INITIATOR_nameDef] tried to open up a conversation with [RECIPIENT_nameDef] about {0}.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
+  <RulePackDef>
+    <defName>Sentence_RimpsycheConversationFail</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>sent(p=2)->[RECIPIENT_nameDef] ignored [INITIATOR_objective].</li>
+        <li>sent->[RECIPIENT_nameDef] did not respond.</li>
+        <li>sent->[RECIPIENT_nameDef] brushed [INITIATOR_objective] off.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+</Defs>
