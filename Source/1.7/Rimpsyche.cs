@@ -10,7 +10,7 @@ namespace Maux36.RimPsyche
     public class Rimpsyche : Mod
     {
         public static RimpsycheSettings settings;
-        public const string minCompatibleSexualityVersion_string = "1.0.13";
+        public const string minCompatibleSexualityVersion_string = "1.1.0";
         public static string currentVersion;
         public static bool DispositionModuleLoaded = false;
         public static bool SexualityModuleLoaded = false;
