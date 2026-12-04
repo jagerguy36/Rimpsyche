@@ -104,50 +104,6 @@ namespace Maux36.RimPsyche
         /// </summary>
         public Dictionary<int, float> relationship = new();
 
-        //Cache
-        private readonly Dictionary<int, PawnRelationDef> _loversCache = new();
-        private bool loversCacheDirty = true;
-        public bool TryGetRomanticRelationDef(Pawn target, out PawnRelationDef def)
-        {
-            if (loversCacheDirty)
-            {
-                _loversCache.Clear();
-                var relations = pawn.relations.DirectRelations;
-                for (int i = 0; i < relations.Count; i++)
-                {
-                    if(SexualityHelper.LoverDefHash.Contains(relations[i].def) && relations[i].otherPawn != null)
-                    {
-                        _loversCache[relations[i].otherPawn.thingIDNumber] = relations[i].def;
-                    }
-                }
-                loversCacheDirty = false;
-            }
-            return _loversCache.TryGetValue(target.thingIDNumber, out def);
-        }
-        public void DirtyLoversCache()
-        {
-            loversCacheDirty = true;
-        }
-        public float GetLatestRebuffImpact(Pawn target)
-        {
-            Thought_MemorySocial latestThought = null;
-            int num = 999999;
-            var memories = pawn.needs.mood.thoughts.memories.Memories;
-            for (int i = 0; i < memories.Count; i++)
-            {
-                Thought_Memory thought_Memory = memories[i];
-                if (thought_Memory.def == ThoughtDefOf.RebuffedMyRomanceAttempt && thought_Memory.otherPawn == target && thought_Memory.age < num)
-                {
-                    latestThought = thought_Memory as Thought_MemorySocial;
-                    num = thought_Memory.age;
-                }
-            }
-            if (latestThought == null) return 0;
-            return latestThought.OpinionOffset();
-        }
-        public int crushPawnIdNumber = -1;
-        public int crushEndTick = -1;
-
         //Preference
         private Dictionary<string, List<PrefEntry>> _preference = new();
         public bool preferenceCacheDirty = true;
@@ -231,11 +187,9 @@ namespace Maux36.RimPsyche
         }
         public float GetRelationshipCeliing(Pawn target)
         {
-            float max = 0.1f;
-            if (TryGetRomanticRelationDef(target, out _))
-                max = 1f;
-            //0.1 [No/LB] | 0.35 [SH] | 0.6 [D] | 0.85 [LF] | 1 [L+]
-            return max;
+            //0.1 [No] | 0.2 [LB] | 0.35 [SH] | 0.6 [D] | 0.85 [LF] | 1 [L+]
+            if (!compPsyche.TryGetRomanticRelationDef(target, out var relationDef)) return 0.1f;
+            return RimpsycheDatabase.RelationshipCeiling.TryGetValue(relationDef, out float ceiling) ? ceiling : 1f;
         }
         public float GetRelationshipWith(Pawn target)
         {
@@ -248,6 +202,67 @@ namespace Maux36.RimPsyche
             {
                 relationship[target.thingIDNumber] = Mathf.Clamp01(Mathf.Min(current, ceiling));
             }
+        }
+
+        //Cache
+        private Dictionary<int, (Thought_MemorySocial flirtRebuff, Thought_MemorySocial strongRebuff, int staleTick)> rebuffCache = new();
+        private bool rebuffCacheDirty = true;
+        public void Notify_RebuffChanged() => rebuffCacheDirty = true;
+        private const int RebuffStaleBufferTicks = 2500;
+        private static readonly Dictionary<int, (Thought_Memory deciding, Thought_MemorySocial strong)> tmpRebuffSlots = new();
+        //How much the rejection still stings (1 full).
+        public float GetRebuffSting(Pawn target)
+        {
+            int targetId = target.thingIDNumber;
+            int now = Find.TickManager.TicksGame;
+            if (!rebuffCacheDirty)
+            {
+                if (!rebuffCache.TryGetValue(targetId, out var cached)) return 0f;
+                if (now <= cached.staleTick) return Mathf.Max(RebuffSting(cached.flirtRebuff), RebuffSting(cached.strongRebuff));
+                //A cached rejection should have expired by now (possibly removed early). Rebuild.
+            }
+            var memories = pawn.needs.mood.thoughts.memories.Memories;
+            for (int i = 0; i < memories.Count; i++)
+            {
+                var mem = memories[i];
+                if (mem.otherPawn == null) continue;
+                ushort hash = mem.def.shortHash;
+                bool deciding = RimpsycheDatabase.FlirtRebuffDecidingThoughtHash.Contains(hash); //flirt rebuffs and good flirt
+                if (!deciding && !RimpsycheDatabase.RebuffThoughtHash.Contains(hash)) continue;
+                int id = mem.otherPawn.thingIDNumber;
+                tmpRebuffSlots.TryGetValue(id, out var slot);
+                if (deciding)
+                {
+                    if (slot.deciding != null && mem.age > slot.deciding.age) continue;
+                    slot.deciding = mem;
+                }
+                else
+                {
+                    if (mem is not Thought_MemorySocial strong || (slot.strong != null && strong.age > slot.strong.age)) continue;
+                    slot.strong = strong;
+                }
+                tmpRebuffSlots[id] = slot;
+            }
+            rebuffCache.Clear();
+            foreach (var kv in tmpRebuffSlots)
+            {
+                var flirtRebuff = kv.Value.deciding is Thought_MemorySocial flirtThought && RimpsycheDatabase.RebuffThoughtHash.Contains(flirtThought.def.shortHash) ? flirtThought : null;
+                var strongRebuff = kv.Value.strong;
+                if (flirtRebuff == null && strongRebuff == null) continue;
+                int staleTick = int.MaxValue;
+                if (flirtRebuff != null) staleTick = now + flirtRebuff.DurationTicks - flirtRebuff.age + RebuffStaleBufferTicks;
+                if (strongRebuff != null) staleTick = Mathf.Min(staleTick, now + strongRebuff.DurationTicks - strongRebuff.age + RebuffStaleBufferTicks);
+                rebuffCache[kv.Key] = (flirtRebuff, strongRebuff, staleTick);
+            }
+            tmpRebuffSlots.Clear();
+            rebuffCacheDirty = false;
+            if (!rebuffCache.TryGetValue(targetId, out var latest)) return 0f;
+            return Mathf.Max(RebuffSting(latest.flirtRebuff), RebuffSting(latest.strongRebuff));
+        }
+        private static float RebuffSting(Thought_MemorySocial rebuff) => rebuff == null ? 0f : rebuff.OpinionOffset() / rebuff.def.stages[0].baseOpinionOffset;
+        public bool NursingRebuffedMemory(Pawn target, float toleranceBonus = 0f)
+        {
+            return GetRebuffSting(target) > compPsyche.Evaluate(RimpsycheDatabase.RebuffTolerance) + toleranceBonus;
         }
 
         public Pawn_SexualityTracker(Pawn p, CompPsyche comp)
@@ -266,7 +281,6 @@ namespace Maux36.RimPsyche
             shouldValidate = false;
             adjustmentDirty = true;
             driveDirty = true;
-            loversCacheDirty = true;
             //Set up near-constant variable to be used frequently
             minAdultAge = compPsyche.MinAdultAge;
             fullAdultAge = compPsyche.FullAdultAge;
@@ -361,7 +375,6 @@ namespace Maux36.RimPsyche
             shouldValidate = false;
             adjustmentDirty = true;
             driveDirty = true;
-            loversCacheDirty = true;
             shouldCheckSuppressed = true;
             preferenceCacheDirty = true;
 
@@ -775,7 +788,7 @@ namespace Maux36.RimPsyche
                 if (Rimpsyche.SexualityModuleLoaded)
                 {
                     var allPreference = DefDatabase<PreferenceDef>.AllDefsListForReading;
-                    foreach(var prefDef in allPreference)
+                    foreach (var prefDef in allPreference)
                     {
                         if (prefDef.isActive)
                         {
