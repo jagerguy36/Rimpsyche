@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="RimPsyche.csproj" />
+  <Project Path="Mods/Intimacy/Intimacy.csproj" />
+  <Project Path="Mods/TIE/TIE.csproj" />
+</Solution>
