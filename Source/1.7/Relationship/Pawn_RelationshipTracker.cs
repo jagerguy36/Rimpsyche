@@ -267,6 +267,21 @@ namespace Maux36.RimPsyche
         {
             return rainCheckMemory.Remove(otherPawn.thingIDNumber);
         }
+        //Lovin record
+        private Dictionary<int, int> lastLovinTick = new();
+        public void Notify_LovinWith(Pawn other)
+        {
+            lastLovinTick[other.thingIDNumber] = Find.TickManager.TicksGame;
+        }
+        public bool HadLovinWith(Pawn other)
+        {
+            return lastLovinTick.ContainsKey(other.thingIDNumber);
+        }
+        public int TicksSinceLastLovinWith(Pawn other) //int.MaxValue when they never had lovin
+        {
+            if (lastLovinTick.TryGetValue(other.thingIDNumber, out int tick)) return Find.TickManager.TicksGame - tick;
+            return int.MaxValue;
+        }
         public void ExposeData()
         {
             if (Scribe.mode == LoadSaveMode.Saving)
@@ -279,17 +294,23 @@ namespace Maux36.RimPsyche
                 {
                     if (VersionManager.DiscardedPawnThingIDnumber.Contains(id)) rainCheckMemory.Remove(id);
                 }
+                foreach (int id in lastLovinTick.Keys.ToList())
+                {
+                    if (VersionManager.DiscardedPawnThingIDnumber.Contains(id)) lastLovinTick.Remove(id);
+                }
             }
             Scribe_Values.Look(ref lastFlirtedTick, "lastFlirtedTick", -60000);
             Scribe_Values.Look(ref lastDateHangoutTick, "lastHangoutTick", -60000);
             Scribe_Collections.Look(ref lastRomanceInteractionTick, "lastRomanceInteractionTick", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref rainCheckMemory, "rainCheckMemory", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref lastLovinTick, "lastLovinTick", LookMode.Value, LookMode.Value);
             //Post load operations
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 //Fix null memories
                 lastRomanceInteractionTick ??= new();
                 rainCheckMemory ??= new();
+                lastLovinTick ??= new();
                 if (Rimpsyche.RelationshipModuleLoaded)
                 {
                     compPsyche.BuildLoversCache(); //evaluate shouldTick

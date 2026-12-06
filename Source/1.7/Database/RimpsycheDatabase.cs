@@ -404,6 +404,38 @@ namespace Maux36.RimPsyche
             RimpsycheFormulaManager.FormulaIdDict
         );
 
+        public static RimpsycheFormula CommitmentAskFactor = new(
+            "CommitmentAskFactor",
+            (tracker) =>
+            {
+                float loyalty = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty);
+                float passion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion);
+                float loveC = loyalty * (3f + passion) / 4f; // -1 ~ 1
+                float confidence = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Confidence);
+                float social = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Sociability);
+                float lovedFactor = 1f + loveC * 0.25f; //0.75~1.25
+                float confidenceFactor = 1f + confidence * 0.15f; //0.85~1.15
+                float socialFactor = 1f + social * 0.05f; //0.95~1.05
+                return lovedFactor * confidenceFactor * socialFactor; //0.605625 ~ 1.509375
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
+
+        public static RimpsycheFormula CommitmentAcceptFactor = new(
+            "CommitmentAcceptFactor",
+            (tracker) =>
+            {
+                float loyalty = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Loyalty);
+                float passion = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Passion);
+                float loveC = loyalty * (3f + passion) / 4f; // -1 ~ 1
+                float social = tracker.GetPersonality(PersonalityDefOf.Rimpsyche_Sociability);
+                float lovedFactor = 1f + loveC * 0.25f; //0.75~1.25
+                float socialFactor = 1f + social * 0.05f; //0.95~1.05
+                return lovedFactor * socialFactor; //0.7125 ~ 1.3125
+            },
+            RimpsycheFormulaManager.FormulaIdDict
+        );
+
         public static RimpsycheFormula RebuffTolerance = new( //What pct of the rebuff thought the pawn can overcome
             "RebuffTolerance",
             (tracker) =>
