@@ -221,7 +221,8 @@ namespace Maux36.RimPsyche
                 if (now <= cached.staleTick) return Mathf.Max(RebuffSting(cached.flirtRebuff), RebuffSting(cached.strongRebuff));
                 //A cached rejection should have expired by now (possibly removed early). Rebuild.
             }
-            var memories = pawn.needs.mood.thoughts.memories.Memories;
+            var memories = pawn.needs.mood?.thoughts.memories.Memories;
+            if (memories == null) return 0f;
             for (int i = 0; i < memories.Count; i++)
             {
                 var mem = memories[i];

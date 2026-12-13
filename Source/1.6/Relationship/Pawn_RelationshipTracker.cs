@@ -160,6 +160,7 @@ namespace Maux36.RimPsyche
                     last = rel.startTicks;
                     lastRomanceInteractionTick[kv.Key] = last;
                 }
+                if (lastLovinTick.TryGetValue(kv.Key, out int lovinTick) && lovinTick > last) last = lovinTick;
 
                 if (now - last > cullTick) tmpToDissolve.Add((rel, false));
                 else if (RimpsycheDatabase.RelationMaxAgeTick.TryGetValue(kv.Value, out int baseLifespan) && now - rel.startTicks > LifespanTicks(rel, baseLifespan))
@@ -314,7 +315,6 @@ namespace Maux36.RimPsyche
                 if (Rimpsyche.RelationshipModuleLoaded)
                 {
                     compPsyche.BuildLoversCache(); //evaluate shouldTick
-                    InitializeDateCache(); //Build LastHangoutTick cache
                     PruneRecordsOnLoad();
                 }
             }

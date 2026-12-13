@@ -40,7 +40,7 @@
       <Private>False</Private>
     </Reference>
     <Reference Include="LoveyDoveySexWithEuterpe">
-      <HintPath>..\..\..\..\..\..\..\..\workshop\content\294100\3498422643\1.6\Assemblies\LoveyDoveySexWithEuterpe.dll</HintPath>
+      <HintPath>..\..\..\..\..\..\..\..\..\..\SourceRepo\Intimacy1.6\LoveyDoveySexWithEuterpe.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="RimPsyche">
