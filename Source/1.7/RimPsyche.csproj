@@ -19,6 +19,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <DebugType>embedded</DebugType>
+    <PathMap>$(NuGetPackageRoot)=nuget\</PathMap>
     <OutputPath>..\..\1.7\Assemblies\</OutputPath>
   </PropertyGroup>
 
