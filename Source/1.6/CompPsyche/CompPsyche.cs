@@ -1,5 +1,6 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Verse;
 
@@ -267,6 +268,7 @@ namespace Maux36.RimPsyche
             }
             set => relationship = value;
         }
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public bool CheckEnabled()
         {
             //Core only checks for inhumanized and shambler.

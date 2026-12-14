@@ -15,11 +15,11 @@
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <DebugType>none</DebugType>
-    <OutputPath>..\..\1.7\Assemblies\</OutputPath>
+    <OutputPath>bin\Debug\</OutputPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <DebugType>pdbonly</DebugType>
-    <OutputPath>bin\Release\</OutputPath>
+    <DebugType>embedded</DebugType>
+    <OutputPath>..\..\1.7\Assemblies\</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
