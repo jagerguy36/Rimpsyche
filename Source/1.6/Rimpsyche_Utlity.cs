@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Verse;
 
@@ -113,6 +114,7 @@ namespace Maux36.RimPsyche
         {
             return Mathf.Max(1f, pawn.RaceProps.lifeStageAges[pawn.RaceProps.lifeStageAges.Count - 1].minAge);
         }
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static float GetPawnAge(Pawn pawn)
         {
             return pawn.ageTracker.AgeBiologicalYearsFloat;

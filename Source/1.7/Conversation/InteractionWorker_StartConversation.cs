@@ -1,6 +1,5 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 using Verse;
 
@@ -229,7 +228,6 @@ namespace Maux36.RimPsyche
         }
 
         //Harmony hook for mod compatibility.
-        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void InteractionHook(Pawn initiator, Pawn recipient, Topic convoTopic, float alignment, float initOpinionOffset, float reciOpinionOffset) { }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using RimWorld;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
 using Verse;
@@ -82,6 +83,7 @@ namespace Maux36.RimPsyche
                 return SuppressedInternal;
             }
         }
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private bool CheckSexualitySuppressed()
         {
             return false;
@@ -221,7 +223,8 @@ namespace Maux36.RimPsyche
                 if (now <= cached.staleTick) return Mathf.Max(RebuffSting(cached.flirtRebuff), RebuffSting(cached.strongRebuff));
                 //A cached rejection should have expired by now (possibly removed early). Rebuild.
             }
-            var memories = pawn.needs.mood.thoughts.memories.Memories;
+            var memories = pawn.needs.mood?.thoughts.memories.Memories;
+            if (memories == null) return 0f;
             for (int i = 0; i < memories.Count; i++)
             {
                 var mem = memories[i];
