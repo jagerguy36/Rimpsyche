@@ -44,12 +44,6 @@ namespace Maux36.RimPsyche
             if (Rimpsyche_Utility.IsModActive("maux36.rimpsyche.sexuality"))
             {
                 SexualityModuleLoaded = true;
-
-
-                foreach (var type in sexualityTypes)
-                {
-                    toggleableDescriptorTypes.Add(type);
-                }
                 var sexualityVersion_string = ModLister.GetModWithIdentifier("maux36.rimpsyche.sexuality").ModVersion;
                 Log.Message($"[Rimpsyche] Sexuality module loaded with version {sexualityVersion_string}");
                 if (new Version(sexualityVersion_string) < new Version(minCompatibleSexualityVersion_string))
@@ -62,6 +56,13 @@ namespace Maux36.RimPsyche
             if (Rimpsyche_Utility.IsModActive("maux36.rimpsyche.relationship"))
             {
                 RelationshipModuleLoaded = true;
+            }
+            if (SexualityModuleLoaded || RelationshipModuleLoaded)
+            {
+                foreach (var type in sexualityTypes)
+                {
+                    toggleableDescriptorTypes.Add(type);
+                }
             }
             //if (!Rimpsyche_Utility.IsModActive("zetrith.prepatcher"))
             //{
@@ -266,7 +267,7 @@ namespace Maux36.RimPsyche
                 }
                 else if (sexualityTypes.Contains(descDef.type))
                 {
-                    if (SexualityModuleLoaded && (RimpsycheSettings.DescriptorTypesToShow.Contains(descDef.type))) descDef.showEffect = true;
+                    if ((SexualityModuleLoaded || RelationshipModuleLoaded) && (RimpsycheSettings.DescriptorTypesToShow.Contains(descDef.type))) descDef.showEffect = true;
                     else descDef.showEffect = false;
                 }
             }
