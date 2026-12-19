@@ -74,7 +74,7 @@ namespace Maux36.RimPsyche
             return "RimpsycheSettingCategory".Translate();
         }
         private static Vector2 scrollPosition = new Vector2(0f, 0f);
-        private static float TotalContentHeight = 560f;
+        private static float TotalContentHeight = 656f;
         private const float ScrollBarWidthMargin = 18f;
 
         public override void DoSettingsWindowContents(Rect inRect)
@@ -206,6 +206,22 @@ namespace Maux36.RimPsyche
 
             listing.Gap(20f);
 
+            // Conversation Section
+            listing.Label("RimpsycheConversationSetting".Translate());
+            listing.GapLine(6f);
+            Rect climateRect = listing.GetRect(40f);
+            TooltipHandler.TipRegion(climateRect, "RimpsycheSocialClimateTooltip".Translate());
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(climateRect.LeftPart(0.5f), "RimpsycheSocialClimate".Translate());
+            Text.Anchor = TextAnchor.UpperLeft;
+            int newStop = Mathf.RoundToInt(Widgets.HorizontalSlider(climateRect.RightPart(0.5f), RimpsycheSettings.convoMemoryStop, 0f, 4f, middleAlignment: true, leftAlignedLabel: "RimpsycheSocialClimateCozy".Translate(), rightAlignedLabel: "RimpsycheSocialClimateDrama".Translate(), roundTo: 1f));
+            if (newStop != RimpsycheSettings.convoMemoryStop)
+            {
+                RimpsycheSettings.convoMemoryStop = newStop;
+                RimpsycheSettings.negativeConvoMemoryWeight = RimpsycheSettings.NegativeConvoMemoryWeights[newStop];
+            }
+            listing.Gap(20f);
+
             // Misc Section
             listing.Label("RimpsycheMiscSetting".Translate());
             listing.GapLine(6f);
@@ -242,6 +258,8 @@ namespace Maux36.RimPsyche
             RimpsycheSettings.showFacetGraph = false;
             RimpsycheSettings.confirmLoadSave = true;
             RimpsycheSettings.flavorfulConversationLog = false;
+            RimpsycheSettings.convoMemoryStop = 2;
+            RimpsycheSettings.negativeConvoMemoryWeight = 2f;
             RimpsycheSettings.DescriptorTypesToShow = [.. (DescriptorType[])Enum.GetValues(typeof(DescriptorType))];
             ToggleDescriptors();
             PsycheInfoCard.CacheClean();

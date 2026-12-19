@@ -9,6 +9,7 @@
   <RimpsycheTabSetting>RimPsyche Tab Settings</RimpsycheTabSetting>
   <RimpsychePsycheUISetting>Psyche Info UI Settings</RimpsychePsycheUISetting>
   <RimpsychePersonalityViewSetting>Personality Presentation Settings</RimpsychePersonalityViewSetting>
+  <RimpsycheConversationSetting>Conversation Settings</RimpsycheConversationSetting>
   <RimpsycheMiscSetting>Misc Settings</RimpsycheMiscSetting>
 
   <!-- Tab Settings -->
@@ -37,6 +38,12 @@
   <RimpsycheShowEffectInDescription>Show gameplay effects in personality</RimpsycheShowEffectInDescription>
   <RimpsycheShowEffectInDescriptionTooltip>Displays associated gameplay effects inside each personality node's description.\n\nWARNING: Personality effects are simplified for readability and do not reflect all active gameplay mechanics.</RimpsycheShowEffectInDescriptionTooltip>
   <RimpsycheDescriptionEffectToggle>Effects to display in descriptions</RimpsycheDescriptionEffectToggle>
+
+  <!-- Conversation -->
+  <RimpsycheSocialClimate>Social climate</RimpsycheSocialClimate>
+  <RimpsycheSocialClimateCozy>Cozy</RimpsycheSocialClimateCozy>
+  <RimpsycheSocialClimateDrama>Drama</RimpsycheSocialClimateDrama>
+  <RimpsycheSocialClimateTooltip>How much bad conversations stick compared to good ones.\n\nToward Drama, pawns who don't get along stay that way. Toward Cozy, most pawns warm up to each other over time.</RimpsycheSocialClimateTooltip>
 
   <!-- Misc -->
   <RimpsycheConfirmLoadSave>Confirm before loading/saving Psyche</RimpsycheConfirmLoadSave>
