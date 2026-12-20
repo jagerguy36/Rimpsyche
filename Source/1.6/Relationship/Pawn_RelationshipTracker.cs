@@ -268,6 +268,19 @@ namespace Maux36.RimPsyche
         {
             return rainCheckMemory.Remove(otherPawn.thingIDNumber);
         }
+        //Flirt rejections
+        private Dictionary<int, int> rejectionCount = new();
+        public int Notify_Rejected(Pawn flirter)
+        {
+            rejectionCount.TryGetValue(flirter.thingIDNumber, out int count);
+            count++;
+            rejectionCount[flirter.thingIDNumber] = count;
+            return count;
+        }
+        public void ClearRejections(Pawn flirter)
+        {
+            rejectionCount.Remove(flirter.thingIDNumber);
+        }
         //Lovin record
         private Dictionary<int, int> lastLovinTick = new();
         public void Notify_LovinWith(Pawn other)
@@ -295,6 +308,10 @@ namespace Maux36.RimPsyche
                 {
                     if (VersionManager.DiscardedPawnThingIDnumber.Contains(id)) rainCheckMemory.Remove(id);
                 }
+                foreach (int id in rejectionCount.Keys.ToList())
+                {
+                    if (VersionManager.DiscardedPawnThingIDnumber.Contains(id)) rejectionCount.Remove(id);
+                }
                 foreach (int id in lastLovinTick.Keys.ToList())
                 {
                     if (VersionManager.DiscardedPawnThingIDnumber.Contains(id)) lastLovinTick.Remove(id);
@@ -304,6 +321,7 @@ namespace Maux36.RimPsyche
             Scribe_Values.Look(ref lastDateHangoutTick, "lastHangoutTick", -60000);
             Scribe_Collections.Look(ref lastRomanceInteractionTick, "lastRomanceInteractionTick", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref rainCheckMemory, "rainCheckMemory", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref rejectionCount, "rejectionCount", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref lastLovinTick, "lastLovinTick", LookMode.Value, LookMode.Value);
             //Post load operations
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -311,6 +329,7 @@ namespace Maux36.RimPsyche
                 //Fix null memories
                 lastRomanceInteractionTick ??= new();
                 rainCheckMemory ??= new();
+                rejectionCount ??= new();
                 lastLovinTick ??= new();
                 if (Rimpsyche.RelationshipModuleLoaded)
                 {
