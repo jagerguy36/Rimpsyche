@@ -43,12 +43,14 @@ namespace Maux36.RimPsyche
 
         //Relationship Module Defs
         public static ThoughtDef WentNowhereThoughtDef = null;
+        public static ThoughtDef ShutDownThoughtDef = null;
         public static Dictionary<PawnRelationDef, int> RelationCullTick = new();
         public static Dictionary<PawnRelationDef, int> RelationMaxAgeTick = new();
         public static Dictionary<PawnRelationDef, float> RelationshipCeiling = new();
         public static HashSet<ushort> DateThoughtHash = new();
         public static HashSet<ushort> RebuffThoughtHash = new();
         public static HashSet<ushort> FlirtRebuffDecidingThoughtHash = new();
+        public static HashSet<ushort> RomanceBlockThoughtHash = new();
 
         //Base Hashset
         public static HashSet<InteractionDef> SelfLoggingInteractionDefs = new();
