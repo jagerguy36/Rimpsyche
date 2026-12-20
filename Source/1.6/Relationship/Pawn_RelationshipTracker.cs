@@ -83,36 +83,36 @@ namespace Maux36.RimPsyche
             lastDateTickWith[otherPawn.thingIDNumber] = tick;
         }
 
-        //WentNowhere
-        //A pair whose casual relation went nowhere doesn't romance each other again until the went nowhere thought expires.
+        //Romance block
+        //A pawn doesn't romance the other pawn again until the blocking thought (went nowhere, shut down) expires.
         //Built from the memories like the date cache, so the thought stays the source of truth.
-        private Dictionary<int, int> wentNowhereEndTick = new();
-        private bool wentNowhereEndTickDirty = true;
-        private void InitializeWentNowhereCache()
+        private Dictionary<int, int> romanceBlockEndTick = new();
+        private bool romanceBlockEndTickDirty = true;
+        private void InitializeRomanceBlockCache()
         {
-            wentNowhereEndTickDirty = false;
-            wentNowhereEndTick.Clear();
+            romanceBlockEndTickDirty = false;
+            romanceBlockEndTick.Clear();
             var memories = pawn.needs?.mood?.thoughts?.memories?.Memories;
-            if (memories == null || RimpsycheDatabase.WentNowhereThoughtDef == null) return;
+            if (memories == null || RimpsycheDatabase.RomanceBlockThoughtHash.Count == 0) return;
             int currentTick = Find.TickManager.TicksGame;
             for (int i = 0; i < memories.Count; i++)
             {
                 Thought_Memory memory = memories[i];
-                if (memory.def != RimpsycheDatabase.WentNowhereThoughtDef || memory.otherPawn == null) continue;
-                wentNowhereEndTick[memory.otherPawn.thingIDNumber] = currentTick + memory.DurationTicks - memory.age;
+                if (!RimpsycheDatabase.RomanceBlockThoughtHash.Contains(memory.def.shortHash) || memory.otherPawn == null) continue;
+                //The other pawn showed interest since the shutdown
+                if (memory.def == RimpsycheDatabase.ShutDownThoughtDef && RejectionCount(memory.otherPawn) < HardShutdownCount) continue;
+                int id = memory.otherPawn.thingIDNumber;
+                int endTick = currentTick + memory.DurationTicks - memory.age;
+                if (!romanceBlockEndTick.TryGetValue(id, out int existing) || endTick > existing) romanceBlockEndTick[id] = endTick;
             }
         }
-        public void Notify_WentNowhereWith(Pawn otherPawn)
+        public void Notify_RomanceBlockChanged() => romanceBlockEndTickDirty = true;
+        public bool RomanceBlockedWith(Pawn otherPawn)
         {
-            if (wentNowhereEndTickDirty) InitializeWentNowhereCache();
-            wentNowhereEndTick[otherPawn.thingIDNumber] = Find.TickManager.TicksGame + RimpsycheDatabase.WentNowhereThoughtDef.DurationTicks;
-        }
-        public bool WentNowhereWith(Pawn otherPawn)
-        {
-            if (wentNowhereEndTickDirty) InitializeWentNowhereCache();
-            if (!wentNowhereEndTick.TryGetValue(otherPawn.thingIDNumber, out int endTick)) return false;
+            if (romanceBlockEndTickDirty) InitializeRomanceBlockCache();
+            if (!romanceBlockEndTick.TryGetValue(otherPawn.thingIDNumber, out int endTick)) return false;
             if (Find.TickManager.TicksGame < endTick) return true;
-            wentNowhereEndTick.Remove(otherPawn.thingIDNumber);
+            romanceBlockEndTick.Remove(otherPawn.thingIDNumber);
             return false;
         }
 
@@ -236,8 +236,8 @@ namespace Maux36.RimPsyche
                 //Add went nowhere thought that should prevent further romance until it expires.
                 pawn.needs.mood?.thoughts.memories.TryGainMemory((Thought_Memory)ThoughtMaker.MakeThought(RimpsycheDatabase.WentNowhereThoughtDef), other);
                 other.needs.mood?.thoughts.memories.TryGainMemory((Thought_Memory)ThoughtMaker.MakeThought(RimpsycheDatabase.WentNowhereThoughtDef), pawn);
-                Notify_WentNowhereWith(other);
-                otherRelationship?.Notify_WentNowhereWith(pawn);
+                Notify_RomanceBlockChanged();
+                otherRelationship?.Notify_RomanceBlockChanged();
             }
         }
         //RainCheck
@@ -268,6 +268,21 @@ namespace Maux36.RimPsyche
         {
             return rainCheckMemory.Remove(otherPawn.thingIDNumber);
         }
+        //Flirt rejections. How many times in a row each pawn turned this pawn down without showing interest since.
+        public const int HardShutdownCount = 4; //Normal rejections in a row
+        private Dictionary<int, int> rejectedCount = new();
+        public int RejectionCount(Pawn rejecter) => rejectedCount.TryGetValue(rejecter.thingIDNumber, out int count) ? count : 0;
+        public int Notify_Rejected(Pawn rejecter)
+        {
+            rejectedCount.TryGetValue(rejecter.thingIDNumber, out int count);
+            count++;
+            rejectedCount[rejecter.thingIDNumber] = count;
+            return count;
+        }
+        public void ClearRejections(Pawn rejecter)
+        {
+            if (rejectedCount.Remove(rejecter.thingIDNumber)) romanceBlockEndTickDirty = true;
+        }
         //Lovin record
         private Dictionary<int, int> lastLovinTick = new();
         public void Notify_LovinWith(Pawn other)
@@ -295,6 +310,10 @@ namespace Maux36.RimPsyche
                 {
                     if (VersionManager.DiscardedPawnThingIDnumber.Contains(id)) rainCheckMemory.Remove(id);
                 }
+                foreach (int id in rejectedCount.Keys.ToList())
+                {
+                    if (VersionManager.DiscardedPawnThingIDnumber.Contains(id)) rejectedCount.Remove(id);
+                }
                 foreach (int id in lastLovinTick.Keys.ToList())
                 {
                     if (VersionManager.DiscardedPawnThingIDnumber.Contains(id)) lastLovinTick.Remove(id);
@@ -304,6 +323,7 @@ namespace Maux36.RimPsyche
             Scribe_Values.Look(ref lastDateHangoutTick, "lastHangoutTick", -60000);
             Scribe_Collections.Look(ref lastRomanceInteractionTick, "lastRomanceInteractionTick", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref rainCheckMemory, "rainCheckMemory", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref rejectedCount, "rejectedCount", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref lastLovinTick, "lastLovinTick", LookMode.Value, LookMode.Value);
             //Post load operations
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -311,6 +331,7 @@ namespace Maux36.RimPsyche
                 //Fix null memories
                 lastRomanceInteractionTick ??= new();
                 rainCheckMemory ??= new();
+                rejectedCount ??= new();
                 lastLovinTick ??= new();
                 if (Rimpsyche.RelationshipModuleLoaded)
                 {

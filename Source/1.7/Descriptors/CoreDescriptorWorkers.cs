@@ -138,4 +138,14 @@ namespace Maux36.RimPsyche
             Blame(ctx, compPsyche, PersonalityDefOf.Rimpsyche_Spontaneity);
         }
     }
+    public class RetiredDescriptorWorker : PsycheDescriptorWorker
+    {
+        protected override float Score(CompPsyche compPsyche)
+        {
+            return 0f;
+        }
+        protected override void Evaluate(StringBuilder ctx, CompPsyche compPsyche, float score)
+        {
+        }
+    }
 }

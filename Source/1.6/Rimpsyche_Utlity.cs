@@ -215,9 +215,9 @@ namespace Maux36.RimPsyche
             }
             else
             {
-                currentConvoMemories.Sort((m1, m2) => Mathf.Abs(m2.OpinionOffset()).CompareTo(Mathf.Abs(m1.OpinionOffset())));
+                currentConvoMemories.Sort((m1, m2) => Memorability(m2.OpinionOffset()).CompareTo(Memorability(m1.OpinionOffset())));
                 Thought_MemoryPostDefined memoryToCompareWith = currentConvoMemories[maxConvoOpinions - 1];
-                if (Mathf.Abs(opinionOffset) < Mathf.Abs(memoryToCompareWith.OpinionOffset()))
+                if (Memorability(opinionOffset) < Memorability(memoryToCompareWith.OpinionOffset()))
                 {
                     return;
                 }
@@ -243,6 +243,8 @@ namespace Maux36.RimPsyche
             newThought.otherPawn = otherPawn;
 
             memories.Add(newThought);
+
+            static float Memorability(float offset) => offset < 0f ? -RimpsycheSettings.negativeConvoMemoryWeight * offset : offset;
         }
         public static float ConvoSocialFightChance(Pawn startCand, Pawn other, float startCandBaseChance, float startCandOpinio) //Same as vanilla, just using this to avoid calculating opinion again for performance.
         {

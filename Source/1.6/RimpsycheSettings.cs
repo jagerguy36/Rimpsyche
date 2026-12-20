@@ -12,6 +12,9 @@ namespace Maux36.RimPsyche
         public static bool ShowThoughtTagEffect => showThoughtTagEffects && Rimpsyche.DispositionModuleLoaded;
 
         public static bool flavorfulConversationLog = false;
+        public static int convoMemoryStop = 2;
+        public static float negativeConvoMemoryWeight = 2f;
+        public static readonly float[] NegativeConvoMemoryWeights = { 1f, 1.5f, 2f, 2.5f, 2.95f }; //Cozy ~ Drama | 2.95: +28.8 / -9.75 ceilings
 
         public static bool usePsycheTab = false;
         public static bool hideSummaryInBio = false;
@@ -37,6 +40,7 @@ namespace Maux36.RimPsyche
             base.ExposeData();
 
             Scribe_Values.Look(ref flavorfulConversationLog, "flavorfulConversationLog", false);
+            Scribe_Values.Look(ref convoMemoryStop, "convoMemoryStop", 2);
 
             Scribe_Values.Look(ref usePsycheTab, "usePsycheTab", false);
             Scribe_Values.Look(ref hideSummaryInBio, "hideSummaryInBio", false);
@@ -68,6 +72,7 @@ namespace Maux36.RimPsyche
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 DescriptorTypesToShow = [.. (DescriptorType[])Enum.GetValues(typeof(DescriptorType))];
+                negativeConvoMemoryWeight = NegativeConvoMemoryWeights[convoMemoryStop];
                 if (bannedDescriptors != null)
                 {
                     foreach (string s in bannedDescriptors)

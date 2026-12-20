@@ -9,6 +9,7 @@
   <RimpsycheTabSetting>성격 탭 설정</RimpsycheTabSetting>
   <RimpsychePsycheUISetting>캐릭터 탭 설정</RimpsychePsycheUISetting>
   <RimpsychePersonalityViewSetting>성격 표현 방식 설정</RimpsychePersonalityViewSetting>
+  <RimpsycheConversationSetting>대화 설정</RimpsycheConversationSetting>
   <RimpsycheMiscSetting>기타 설정</RimpsycheMiscSetting>
 
   <!-- Tab Settings -->
@@ -35,8 +36,14 @@
   <RimpsychePersonalityAsBars>성격 값을 막대로 표시</RimpsychePersonalityAsBars>
   <RimpsychePersonalityAsBarsTooltip>정도를 표현하는 표현 대신 막대 그래프를 사용하여 성격 값을 표시합니다.</RimpsychePersonalityAsBarsTooltip>
   <RimpsycheShowEffectInDescription>성격 설명에 게임플레이 효과 표시</RimpsycheShowEffectInDescription>
-  <RimpsycheShowEffectInDescriptionTooltip>각 성격 설명 내에 관련 게임플레이 효과를 표시합니다.\n\n경고: 관련 게임플레이 효과는 가독성을 위해 간소화되어 있으며, 적용 중인 모든 게임플레이 효과를 보여주지는.</RimpsycheShowEffectInDescriptionTooltip>
+  <RimpsycheShowEffectInDescriptionTooltip>각 성격 설명 내에 관련 게임플레이 효과를 표시합니다.\n\n경고: 관련 게임플레이 효과는 가독성을 위해 간소화되어 있으며, 적용 중인 모든 게임플레이 효과를 보여주지는 않습니다.</RimpsycheShowEffectInDescriptionTooltip>
   <RimpsycheDescriptionEffectToggle>설명에 표시할 효과 선택</RimpsycheDescriptionEffectToggle>
+
+  <!-- Conversation -->
+  <RimpsycheSocialClimate>인간관계</RimpsycheSocialClimate>
+  <RimpsycheSocialClimateCozy>화목함</RimpsycheSocialClimateCozy>
+  <RimpsycheSocialClimateDrama>드라마</RimpsycheSocialClimateDrama>
+  <RimpsycheSocialClimateTooltip>나쁜 대화가 좋은 대화에 비해 얼마나 강하게 기억에 남는지 정합니다.\n\n드라마 쪽으로 갈수록 서로 맞지 않는 림들은 사이가 나쁜 상태로 유지됩니다. 화목함 쪽으로 갈수록 대부분의 림이 시간이 지나며 서로 친해집니다.</RimpsycheSocialClimateTooltip>
 
   <!-- Misc -->
   <RimpsycheConfirmLoadSave>성격 불러오기/저장 전 확인</RimpsycheConfirmLoadSave>
